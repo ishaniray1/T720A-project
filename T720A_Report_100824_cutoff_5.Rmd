@@ -1,0 +1,179 @@
+---
+title: "T720A_Cerebellum"
+author:
+- name: Susanna Downing
+  email: susanna.downing@stjude.org
+  affiliation: St. Jude Children's Research Hospital, Memphis, TN
+date: "September 20, 2024"
+modified: "October 08, 2024"
+output:
+  html_document:
+    code_folding: hide
+    toc: yes
+    toc_depth: 5
+    toc_float: yes
+runtime: shiny
+params: null
+resource_files:
+- /output/dds_mm10.RDS
+- dds.RDS
+---
+
+```{css, echo=FALSE}
+# This is to change width of the content so that half the page isn't empty as it is by default.
+body {
+  max-width: 1850px !important;
+}
+div.main-container {
+  max-width: 1850px !important;
+  width: 1850px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.toc-content {
+  padding-right: 0px;
+  padding-left: 0px;
+  margin-left: 300px;
+  max-width: 1550px !important;
+  width: 1550px !important;
+}
+```
+
+```{r, include=FALSE}
+library(BiocStyle)
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+```
+
+# Introduction
+
+This is an automated, interactive report containing differential expression results. The experiment is described below.
+
+```{r}
+
+
+
+shh <- suppressPackageStartupMessages
+shh(library("iBET"))
+shh(library("msigdbr"))
+shh(library("SummarizedExperiment"))
+shh(library("DESeq2"))
+
+set.seed(7)
+
+# Retrieve MSigDB Hallmark gene sets and convert to a named list.
+mm.msig <- msigdbr(species = "Mus musculus")
+mm.msig <- mm.msig %>% split(x = .$gene_symbol, f = .$gs_name)
+
+# Load data
+dds <- readRDS("T720A_15_dds_cutoff_5.RDS")
+dds.meta <- metadata(dds)
+
+
+```
+
+
+```{r, eval = FALSE, echo = FALSE}
+#If deployment throws and error about not finding bioconductor packages, the following is necessary:
+# options(repos = BiocManager::repositories())
+
+keep <- rowSums(counts(dds) >= 10) >= 5
+
+dds <- dds[keep,]
+
+
+# Save comparisons in a list and slap onto the DDS metadata.
+# Genotypes= 
+dds$genotype <- as.character(dds$genotype)
+dds$genotype <- as.factor(dds$genotype)
+design(dds) <- formula(~ genotype)
+dds <- DESeq(dds)
+assay(dds, "vst") <- assay(vst(dds))
+
+
+deseq.res <- results(dds, contrast = c("genotype",  "T720A", "CNTRL"), alpha = 0.05, lfcThreshold = log2(1.2))
+deseq.res2 <- results(dds, contrast = c("genotype", "T720A_ATM", "CNTRL"),  lfcThreshold = log2(1.5))
+deseq.res3 <- results(dds, contrast = c("genotype", "T720A_ATM_Lig4", "CNTRL"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res4 <- results(dds, contrast = c("genotype", "T720A_ATM_Lig4", "T720A_ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res6 <- results(dds, contrast = c("genotype", "T720A_ATM_Lig4", "T720A"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res7 <- results(dds, contrast = c("genotype", "T720A_ATM_Lig4", "ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res8 <- results(dds, contrast = c("genotype", "T720A_ATM", "T720A"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res9 <- results(dds, contrast = c("genotype", "T720A_ATM", "ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+
+
+#Genotype_2
+dds$genotype_2 <- as.character(dds$genotype_2)
+dds$genotype_2 <- as.factor(dds$genotype_2)
+
+design(dds) <- formula(~ genotype_2)
+dds <- DESeq(dds)
+
+assay(dds, "vst") <- assay(vst(dds))
+
+deseq.res5 <- results(dds, contrast = c("genotype_2", "T720A_ATM_Lig4", "T720A_ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res18 <- results(dds, contrast = c("genotype_2", "T720A_ATM_Lig4", "T720A"), alpha = 0.05, lfcThreshold = log2(1.5))
+
+deseq.res10 <- results(dds, contrast = c("genotype_2", "Outlier", "T720A"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res11 <- results(dds, contrast = c("genotype_2", "Outlier", "T720A_ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res12 <- results(dds, contrast = c("genotype_2", "Outlier", "T720A_ATM_Lig4"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res13 <- results(dds, contrast = c("genotype_2", "Outlier", "ATM"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res14 <- results(dds, contrast = c("genotype_2", "Outlier", "ATM_Lig4"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res15 <- results(dds, contrast = c("genotype_2", "Outlier", "Lig4"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res16 <- results(dds, contrast = c("genotype_2", "Outlier", "T720A_Lig4"), alpha = 0.05, lfcThreshold = log2(1.5))
+deseq.res17 <- results(dds, contrast = c("genotype_2", "Outlier", "CNTRL"), alpha = 0.05, lfcThreshold = log2(1.5))
+
+
+
+res <- list("T720A v CNTRL- 1.2 Fold Change" = as.data.frame(deseq.res), 
+            "T720A_ATM v CNTRL- 1.5 Fold Change" = as.data.frame(deseq.res2), 
+            "T720A_ATM_Lig4 v CNTRL - 1.5 Fold Change" = as.data.frame(deseq.res3), 
+            "T720A_ATM_Lig4 v T720A_ATM - 1.5 Fold Change" = as.data.frame(deseq.res4),
+            "T720A_ATM_Lig4 v T720A_ATM OutRemove- 1.5 Fold Change" = as.data.frame(deseq.res5),
+            "T720A_ATM_Lig4 v T720A OutRemove - 1.5 Fold Change" = as.data.frame(deseq.res18),
+            "T720A_ATM_Lig4 v T720A - 1.5 Fold Change" = as.data.frame(deseq.res6),
+            "T720A_ATM_Lig4 v ATM - 1.5 Fold Change" = as.data.frame(deseq.res7),
+            "T720A_ATM v T720A - 1.5 Fold Change" = as.data.frame(deseq.res8),
+            "T720A_ATM v ATM - 1.5 Fold Change" = as.data.frame(deseq.res9),
+            "Outlier v T720A - 1.5 Fold Change" = as.data.frame(deseq.res10),
+            "Outlier v T720A_ATM - 1.5 Fold Change" = as.data.frame(deseq.res11),
+            "Outlier v T720A_ATM_Lig4 - 1.5 Fold Change" = as.data.frame(deseq.res12),
+            "Outlier v ATM - 1.5 Fold Change" = as.data.frame(deseq.res13),
+            "Outlier v ATM_Lig4 - 1.5 Fold Change" = as.data.frame(deseq.res14),
+            "Outlier v Lig4 - 1.5 Fold Change" = as.data.frame(deseq.res15),
+            "Outlier v T720A_Lig4 - 1.5 Fold Change" = as.data.frame(deseq.res16),
+            "Outlier v CNTRL - 1.5 Fold Change" = as.data.frame(deseq.res17)
+            )
+
+dds.meta <- metadata(dds)
+dds.meta$DE_results <- res
+metadata(dds) <- dds.meta
+
+# Save RDS.
+saveRDS(dds, "T720A_15_dds_cutoff_5.RDS")
+```
+
+## Interactive PCA via `PCAtools`
+
+This interactive app provides provides several ways to assess variability within a dataset via [PCAtools](https://bioconductor.org/packages/release/bioc/html/PCAtools.html). It contains four tabs:
+
+- **biplot** - Contains an interactive biplot of PCA components (the traditional PCA plot). The PCA itself can be controlled via the *PCA Settings* box in the sidebar. The biplot can be adjusted in the *Biplot Settings* box. 
+ - **screeplot** - Contains a screeplot, which is used to assess the variability explained by each principal component. Useful for selecting the number of PCs to retain for downstream analyses. There are a few methods to select this number included in the *Screeplot Settings* box in the sidebar.
+ - **eigencorplot** - This is a heatmap of variables by principal components to show how well each variable correlates with each PC. Currently, only numeric metadata variables may be used with it as factor variables depend on ordering and may yield confusing results.
+ - **Metadata** - Contains a table of sample metadata. Can be used to filter the samples used in the PCA and shown in the biplot.
+
+```{r pca, message = FALSE, warning = FALSE}
+shinyPCAtools(as.matrix(assay(dds, "vst")), metadata = colData(dds), annot.by = c("genotype"), 
+              color.by = "genotype", scale = TRUE, height = 850, removeVar = 0.8)
+```
+
+## DESeq Results
+
+This interactive app allows multiple DE comparisons to be perused and explored at the user's leisure via [DESeq2](http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html). It contains four tabs:
+
+ - **Heatmap** - Contains an interactive heatmap of DE results for the selected comparison. Selecting rows or content will generate a smaller heatmap with rownames and display the selected genes in a table. Additional heatmap controls are available in the sidebar under *Plot Settings* and under the heatmaps. 
+ - **MA & Volcano Plots** - Contains MA & volcano plots, which the *Plot Settings* also impact. Gene labels can be added to the MAplot and volcano plot by clicking a point. The labels can also be dragged around, though adding labels will reset the position, so it's recommended to add all labels prior to re-positioning them. Specific genes (and genesets, if provided) can be highlighted in the MA and Volcano plots using the *Highlight Gene(sets)* functionality.
+ - **Full DE Results Table** - Full DE results for the selected comparison.
+ - **Sample Metadata** - Contains a table of sample metadata. Can be used to filter the samples shown in the heatmap.
+
+```{r de, message = FALSE, warning = FALSE}
+shinyDESeq2(dds, res = dds.meta$DE_results, genesets = mm.msig, annot.by = c("genotype"))
+```
